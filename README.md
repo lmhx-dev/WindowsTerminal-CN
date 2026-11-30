@@ -1,377 +1,181 @@
-![terminal-logos](https://user-images.githubusercontent.com/48369326/115790869-4c852b00-a37c-11eb-97f1-f61972c7800c.png)
+# Windows Terminal 1.12 中文定制版
 
-# Welcome to the Windows Terminal, Console and Command-Line repo
+基于 [microsoft/terminal](https://github.com/microsoft/terminal) **v1.12.10732.0** 的定制构建，针对 **Windows 10 便携版（无 AppX 包身份）** 场景修复拖放失效，并完成完整中文化。
 
-This repository contains the source code for:
-
-* [Windows Terminal](https://aka.ms/terminal)
-* [Windows Terminal Preview](https://aka.ms/terminal-preview)
-* The Windows console host (`conhost.exe`)
-* Components shared between the two projects
-* [ColorTool](https://github.com/microsoft/terminal/tree/main/src/tools/ColorTool)
-* [Sample projects](https://github.com/microsoft/terminal/tree/main/samples)
-  that show how to consume the Windows Console APIs
-
-Related repositories include:
-
-* [Windows Terminal Documentation](https://docs.microsoft.com/windows/terminal)
-  ([Repo: Contribute to the docs](https://github.com/MicrosoftDocs/terminal))
-* [Console API Documentation](https://github.com/MicrosoftDocs/Console-Docs)
-* [Cascadia Code Font](https://github.com/Microsoft/Cascadia-Code)
-
-## Installing and running Windows Terminal
-
-> 🔴 Note: Windows Terminal requires Windows 10 1903 (build 18362) or later
-
-### Microsoft Store [Recommended]
-
-Install the [Windows Terminal from the Microsoft Store][store-install-link].
-This allows you to always be on the latest version when we release new builds
-with automatic upgrades.
-
-This is our preferred method.
-
-### Other install methods
-
-#### Via GitHub
-
-For users who are unable to install Windows Terminal from the Microsoft Store,
-released builds can be manually downloaded from this repository's [Releases
-page](https://github.com/microsoft/terminal/releases).
-
-Download the `Microsoft.WindowsTerminal_<versionNumber>.msixbundle` file from
-the **Assets** section. To install the app, you can simply double-click on the
-`.msixbundle` file, and the app installer should automatically run. If that
-fails for any reason, you can try the following command at a PowerShell prompt:
-
-```powershell
-# NOTE: If you are using PowerShell 7+, please run
-# Import-Module Appx -UseWindowsPowerShell
-# before using Add-AppxPackage.
-
-Add-AppxPackage Microsoft.WindowsTerminal_<versionNumber>.msixbundle
-```
-
-> 🔴 Note: If you install Terminal manually:
->
-> * Terminal will not auto-update when new builds are released so you will need
->   to regularly install the latest Terminal release to receive all the latest
->   fixes and improvements!
-
-#### Via Windows Package Manager CLI (aka winget)
-
-[winget](https://github.com/microsoft/winget-cli) users can download and install
-the latest Terminal release by installing the `Microsoft.WindowsTerminal`
-package:
-
-```powershell
-winget install --id=Microsoft.WindowsTerminal -e
-```
-
-#### Via Chocolatey (unofficial)
-
-[Chocolatey](https://chocolatey.org) users can download and install the latest
-Terminal release by installing the `microsoft-windows-terminal` package:
-
-```powershell
-choco install microsoft-windows-terminal
-```
-
-To upgrade Windows Terminal using Chocolatey, run the following:
-
-```powershell
-choco upgrade microsoft-windows-terminal
-```
-
-If you have any issues when installing/upgrading the package please go to the
-[Windows Terminal package
-page](https://chocolatey.org/packages/microsoft-windows-terminal) and follow the
-[Chocolatey triage process](https://chocolatey.org/docs/package-triage-process)
-
-#### Via Scoop (unofficial)
-
-[Scoop](https://scoop.sh) users can download and install the latest Terminal
-release by installing the `windows-terminal` package:
-
-```powershell
-scoop bucket add extras
-scoop install windows-terminal
-```
-
-To update Windows Terminal using Scoop, run the following:
-
-```powershell
-scoop update windows-terminal
-```
-
-If you have any issues when installing/updating the package, please search for
-or report the same on the [issues
-page](https://github.com/lukesampson/scoop-extras/issues) of Scoop Extras bucket
-repository.
+![版本](https://img.shields.io/badge/version-1.12.10732.0-blue)
+![平台](https://img.shields.io/badge/platform-Windows%2010%2018362%2B%20%7C%2011-lightgrey)
+![许可](https://img.shields.io/badge/license-MIT-green)
 
 ---
 
-## Windows Terminal 2.0 Roadmap
+## 下载使用
 
-The plan for delivering Windows Terminal 2.0 [is described
-here](/doc/terminal-v2-roadmap.md) and will be updated as the project proceeds.
+**[⬇ 下载 WindowsTerminal.zip](https://github.com/lmhx-dev/WindowsTerminal-CN/releases/latest)**
 
-## Project Build Status
+1. 解压到任意目录（建议 `C:\WindowsTerminal`）
+2. 双击 `WindowsTerminal.exe` 运行
+3. 完成 —— 无需安装、无需注册表、无需 AppX
 
-Project|Build Status
----|---
-Terminal|[![Terminal Build Status](https://dev.azure.com/ms/terminal/_apis/build/status/terminal%20CI?branchName=main)](https://dev.azure.com/ms/terminal/_build?definitionId=136)
-ColorTool|![Colortool Build Status](https://microsoft.visualstudio.com/_apis/public/build/definitions/c93e867a-8815-43c1-92c4-e7dd5404f1e1/17023/badge)
-
----
-
-## Terminal & Console Overview
-
-Please take a few minutes to review the overview below before diving into the
-code:
-
-### Windows Terminal
-
-Windows Terminal is a new, modern, feature-rich, productive terminal application
-for command-line users. It includes many of the features most frequently
-requested by the Windows command-line community including support for tabs, rich
-text, globalization, configurability, theming & styling, and more.
-
-The Terminal will also need to meet our goals and measures to ensure it remains
-fast and efficient, and doesn't consume vast amounts of memory or power.
-
-### The Windows Console Host
-
-The Windows Console host, `conhost.exe`, is Windows' original command-line user
-experience. It also hosts Windows' command-line infrastructure and the Windows
-Console API server, input engine, rendering engine, user preferences, etc. The
-console host code in this repository is the actual source from which the
-`conhost.exe` in Windows itself is built.
-
-Since taking ownership of the Windows command-line in 2014, the team added
-several new features to the Console, including background transparency,
-line-based selection, support for [ANSI / Virtual Terminal
-sequences](https://en.wikipedia.org/wiki/ANSI_escape_code), [24-bit
-color](https://devblogs.microsoft.com/commandline/24-bit-color-in-the-windows-console/),
-a [Pseudoconsole
-("ConPTY")](https://devblogs.microsoft.com/commandline/windows-command-line-introducing-the-windows-pseudo-console-conpty/),
-and more.
-
-However, because Windows Console's primary goal is to maintain backward
-compatibility, we have been unable to add many of the features the community
-(and the team) have been wanting for the last several years including tabs,
-unicode text, and emoji.
-
-These limitations led us to create the new Windows Terminal.
-
-> You can read more about the evolution of the command-line in general, and the
-> Windows command-line specifically in [this accompanying series of blog
-> posts](https://devblogs.microsoft.com/commandline/windows-command-line-backgrounder/)
-> on the Command-Line team's blog.
-
-### Shared Components
-
-While overhauling Windows Console, we modernized its codebase considerably,
-cleanly separating logical entities into modules and classes, introduced some
-key extensibility points, replaced several old, home-grown collections and
-containers with safer, more efficient [STL
-containers](https://docs.microsoft.com/en-us/cpp/standard-library/stl-containers?view=vs-2019),
-and made the code simpler and safer by using Microsoft's [Windows Implementation
-Libraries - WIL](https://github.com/Microsoft/wil).
-
-This overhaul resulted in several of Console's key components being available
-for re-use in any terminal implementation on Windows. These components include a
-new DirectWrite-based text layout and rendering engine, a text buffer capable of
-storing both UTF-16 and UTF-8, a VT parser/emitter, and more.
-
-### Creating the new Windows Terminal
-
-When we started planning the new Windows Terminal application, we explored and
-evaluated several approaches and technology stacks. We ultimately decided that
-our goals would be best met by continuing our investment in our C++ codebase,
-which would allow us to reuse several of the aforementioned modernized
-components in both the existing Console and the new Terminal. Further, we
-realized that this would allow us to build much of the Terminal's core itself as
-a reusable UI control that others can incorporate into their own applications.
-
-The result of this work is contained within this repo and delivered as the
-Windows Terminal application you can download from the Microsoft Store, or
-[directly from this repo's
-releases](https://github.com/microsoft/terminal/releases).
+> 设置保存在 `%LOCALAPPDATA%\Microsoft\Windows Terminal\settings.json`。
+> 重装系统前备份此文件，恢复后放回原位即可保留配置。
 
 ---
 
-## Resources
+## 特性
 
-For more information about Windows Terminal, you may find some of these
-resources useful and interesting:
+### 1. 拖放修复
 
-* [Command-Line Blog](https://devblogs.microsoft.com/commandline)
-* [Command-Line Backgrounder Blog
-  Series](https://devblogs.microsoft.com/commandline/windows-command-line-backgrounder/)
-* Windows Terminal Launch: [Terminal "Sizzle
-  Video"](https://www.youtube.com/watch?v=8gw0rXPMMPE&list=PLEHMQNlPj-Jzh9DkNpqipDGCZZuOwrQwR&index=2&t=0s)
-* Windows Terminal Launch: [Build 2019
-  Session](https://www.youtube.com/watch?v=KMudkRcwjCw)
-* Run As Radio: [Show 645 - Windows Terminal with Richard
-  Turner](http://www.runasradio.com/Shows/Show/645)
-* Azure Devops Podcast: [Episode 54 - Kayla Cinnamon and Rich Turner on DevOps
-  on the Windows
-  Terminal](http://azuredevopspodcast.clear-measure.com/kayla-cinnamon-and-rich-turner-on-devops-on-the-windows-terminal-team-episode-54)
-* Microsoft Ignite 2019 Session: [The Modern Windows Command Line: Windows
-  Terminal -
-  BRK3321](https://myignite.techcommunity.microsoft.com/sessions/81329?source=sessions)
+**问题**：原版 Windows Terminal 的拖放走 WinRT `DataView().GetStorageItemsAsync()`，
+该 API 在**非打包（unpackaged）Win32 进程**中无法识别外部拖放数据
+（`Contains(StorageItems)` 恒为 `false`），导致拖文件进终端时光标显示"禁止"。
+
+对照：`cmd` / PowerShell 用传统 `WM_DROPFILES`，同一系统上完全正常
+—— 说明不是权限或系统版本问题。
+
+**修复**：改走原生 `WM_DROPFILES`（与 conhost 同一条路径），绕开 WinRT DataView。
+
+```
+IslandWindow (WM_DROPFILES)
+  → AppHost::_FilesDropped
+  → AppLogic::PasteDroppedFiles
+  → TerminalPage::PasteDroppedFiles
+  → TermControl::PasteText
+  → ControlCore::PasteText → WritePastedText
+```
+
+**现在**：拖文件 / 文件夹进终端，路径自动填入（含空格自动加引号，多文件空格分隔）。
+
+### 2. 完整中文化
+
+**698 条 UI 文本，真实 UI 100% 汉化。**
+
+| 来源 | 条数 |
+|---|---|
+| 官方 1.12 `resources.pri` 导出（`makepri dump`） | 267 |
+| 自补（官方 SettingsEditor 几乎未翻译） | 408 |
+| 未翻译（URL / .NET 设计器占位符，无需翻译） | 23 |
+
+界面语言跟随系统区域设置，系统为中文即显示中文。
+
+### 3. 关于对话框修正
+
+| 项目 | 原显示 | 现显示 |
+|---|---|---|
+| 名称 | 终端（未打包） | **Windows 终端** |
+| 版本 | 未知 | **1.12.10732.0** |
+
+**版本号的坑**：`ApplicationVersion()` 编译在 `Microsoft.Terminal.Settings.Model.dll` 内，
+通过 `wil::GetModuleInstanceHandle()` 读取**该 DLL 自身**的版本资源。
+因此 `.rc` 必须加在这个 DLL 上 —— 加在 `WindowsTerminal.exe` 或 `TerminalApp.dll` 上都无效。
+
+### 4. 正式版图标
+
+`WindowsTerminal.rc` 原本按 `WT_BRANDING_*` 宏选择图标目录，品牌为空时走 `images-Dev`。
+本构建去掉了条件编译，固定使用正式版图标（`res\terminal.ico`）。
+
+### 5. 源码级优化
+
+审查后修复 7 处：
+
+| 文件 | 问题 | 类型 |
+|---|---|---|
+| `IslandWindow.cpp` | `WM_WINDOWPOSCHANGING` 缺 `break`，会落入托盘图标消息处理 | **真 Bug** |
+| `IslandWindow.cpp` | `SetWindowRgn` 成功后 `unique_hrgn` 二次 `DeleteObject` | **GDI 双重释放** |
+| `DxRenderer.cpp` | `_LoadPixelShaderFile` 用 `reserve` 当 `resize`，`ReadFile` 写入零长缓冲 | **未定义行为** |
+| `DxRenderer.cpp` | `PrepareRenderInfo` 的 `_drawingContext` 未判空 | 健壮性 |
+| `DxRenderer.cpp` | `_InvalidateRectangle` 只钳上界，负数会抛 `E_INVALIDARG` | 健壮性 |
+| `CustomTextLayout.cpp` | `_ShapeGlyphRun` 每帧每字形运行拷贝整个 feature vector | 性能 |
+| `TerminalPage.cpp` | `_compareSchemeNames` 每次比较分配两个 `std::wstring` | 性能 |
 
 ---
 
-## FAQ
+## 已知限制
 
-### I built and ran the new Terminal, but it looks just like the old console
-
-Cause: You're launching the incorrect solution in Visual Studio.
-
-Solution: Make sure you're building & deploying the `CascadiaPackage` project in
-Visual Studio.
-
-> ⚠ Note: `OpenConsole.exe` is just a locally-built `conhost.exe`, the classic
-> Windows Console that hosts Windows' command-line infrastructure. OpenConsole
-> is used by Windows Terminal to connect to and communicate with command-line
-> applications (via
-> [ConPty](https://devblogs.microsoft.com/commandline/windows-command-line-introducing-the-windows-pseudo-console-conpty/)).
+- **Azure Cloud Shell 不可用** —— 其依赖 `cpprestsdk` 需要 boost 1.7x，与新版 vcpkg 提供的
+  boost 1.92 不兼容（websocketpp 编译失败），故 `AzureConnection` 改为空实现，
+  `IsAzureConnectionAvailable()` 恒返回 `false`。
+- **包身份仍为 Dev** —— 清单保留 `Package-Dev.appxmanifest`（`A Lone Developer` 签名），
+  因为 Release 清单需要微软签名。但显示名、图标、版本号均已改为正式版外观。
 
 ---
 
-## Documentation
+## 自行编译
 
-All project documentation is located at [aka.ms/terminal-docs](https://aka.ms/terminal-docs). If you would like
-to contribute to the documentation, please submit a pull request on the [Windows
-Terminal Documentation repo](https://github.com/MicrosoftDocs/terminal).
+### 环境要求
 
----
+- **Visual Studio 2022 Community**（⚠️ Build Tools **不含** UWP 组件，无法构建）
+  - 工作负载：`使用 C++ 的桌面开发` + `通用 Windows 平台开发`
+  - 组件：`C++ (v143) 通用 Windows 平台工具`
+- **Windows SDK 10.0.19041.0**
+- **.NET SDK**（用于 `CascadiaPackage.wapproj` 生成 `resources.pri`）
 
-## Contributing
+### 构建步骤
 
-We are excited to work alongside you, our amazing community, to build and
-enhance Windows Terminal\!
-
-***BEFORE you start work on a feature/fix***, please read & follow our
-[Contributor's
-Guide](https://github.com/microsoft/terminal/blob/main/CONTRIBUTING.md) to
-help avoid any wasted or duplicate effort.
-
-## Communicating with the Team
-
-The easiest way to communicate with the team is via GitHub issues.
-
-Please file new issues, feature requests and suggestions, but **DO search for
-similar open/closed pre-existing issues before creating a new issue.**
-
-If you would like to ask a question that you feel doesn't warrant an issue
-(yet), please reach out to us via Twitter:
-
-* Kayla Cinnamon, Program Manager:
-  [@cinnamon\_msft](https://twitter.com/cinnamon_msft)
-* Dustin Howett, Engineering Lead: [@dhowett](https://twitter.com/DHowett)
-* Michael Niksa, Senior Developer:
-  [@michaelniksa](https://twitter.com/MichaelNiksa)
-* Mike Griese, Developer: [@zadjii](https://twitter.com/zadjii)
-* Carlos Zamora, Developer: [@cazamor_msft](https://twitter.com/cazamor_msft)
-* Leon Liang, Developer: [@leonmsft](https://twitter.com/leonmsft)
-* Pankaj Bhojwani, Developer
-* Leonard Hecker, Developer: [@LeonardHecker](https://twitter.com/LeonardHecker)
-
-## Developer Guidance
-
-## Prerequisites
-
-* You must be running Windows 1903 (build >= 10.0.18362.0) or later to run
-  Windows Terminal
-* You must [enable Developer Mode in the Windows Settings
-  app](https://docs.microsoft.com/en-us/windows/uwp/get-started/enable-your-device-for-development)
-  to locally install and run Windows Terminal
-* You must have [PowerShell 7 or later](https://github.com/PowerShell/PowerShell/releases/latest) installed
-* You must have the [Windows 10 1903
-  SDK](https://developer.microsoft.com/en-us/windows/downloads/windows-10-sdk)
-  installed
-* You must have at least [VS
-  2019](https://visualstudio.microsoft.com/downloads/) installed
-* You must install the following Workloads via the VS Installer. Note: Opening
-  the solution in VS 2019 will [prompt you to install missing components
-  automatically](https://devblogs.microsoft.com/setup/configure-visual-studio-across-your-organization-with-vsconfig/):
-  * Desktop Development with C++
-  * Universal Windows Platform Development
-  * **The following Individual Components**
-    * C++ (v142) Universal Windows Platform Tools
-
-## Building the Code
-
-This repository uses [git
-submodules](https://git-scm.com/book/en/v2/Git-Tools-Submodules) for some of its
-dependencies. To make sure submodules are restored or updated, be sure to run
-the following prior to building:
-
-```shell
+```bat
+git clone https://github.com/lmhx-dev/WindowsTerminal-CN.git
+cd WindowsTerminal-CN
 git submodule update --init --recursive
+
+:: 按依赖顺序构建（顺序错了会报 MIDL2011 unresolved type）
+set MSB="C:\Program Files\Microsoft Visual Studio\2022\Community\MSBuild\Current\Bin\MSBuild.exe"
+set ARGS=-p:Configuration=Release -p:Platform=x64 -p:PgoTarget=false ^
+         -p:SolutionDir="%CD%\" ^
+         -p:WindowsTargetPlatformVersion=10.0.19041.0 ^
+         -p:TargetPlatformVersion=10.0.19041.0
+
+%MSB% src\cascadia\TerminalConnection\TerminalConnection.vcxproj %ARGS%
+%MSB% src\cascadia\TerminalControl\dll\TerminalControl.vcxproj %ARGS%
+%MSB% src\cascadia\TerminalSettingsModel\dll\Microsoft.Terminal.Settings.Model.vcxproj %ARGS%
+%MSB% src\cascadia\TerminalSettingsEditor\Microsoft.Terminal.Settings.Editor.vcxproj %ARGS%
+%MSB% src\cascadia\TerminalApp\TerminalAppLib.vcxproj %ARGS%
+%MSB% src\cascadia\WindowsTerminal\WindowsTerminal.vcxproj %ARGS%
+
+:: 生成 resources.pri（需 dotnet 在 PATH）
+%MSB% src\cascadia\CascadiaPackage\CascadiaPackage.wapproj %ARGS% -p:BuildProjectReferences=true
 ```
 
-OpenConsole.sln may be built from within Visual Studio or from the command-line
-using a set of convenience scripts & tools in the **/tools** directory:
+产物在 `src\cascadia\CascadiaPackage\bin\x64\Release\`，**该目录即完整可运行包布局**。
 
-### Building in PowerShell
+> ⚠️ 只编 `WindowsTerminal.vcxproj` 得到的 exe 会立即崩溃（`0xC0000409`），
+> 因为缺 `resources.pri`（XAML 资源索引）。必须编 `CascadiaPackage.wapproj`。
 
-```powershell
-Import-Module .\tools\OpenConsole.psm1
-Set-MsBuildDevEnvironment
-Invoke-OpenConsoleBuild
-```
+### 依赖说明
 
-### Building in Cmd
+仓库内 `packages/` 下有两个手造的依赖桩（上游为微软内部 NuGet 包，公共源不可得）：
 
-```shell
-.\tools\razzle.cmd
-bcz
-```
+- `Microsoft.Internal.Windows.Terminal.ThemeHelpers.0.5.220218001/`
+  —— 头文件 + targets 为手写；`.dll` / `.lib` 需从已安装的 Windows Terminal 中提取
+  （`TerminalThemeHelpers.dll`，导出 `TerminalTrySetDarkTheme` /
+  `TerminalTrySetTransparentBackground` / `TerminalIsSystemInDarkMode`）。
+- `vcpkg-cpprestsdk.2.10.14/` —— 空 targets，仅用于满足项目文件的 Exists 检查。
 
-## Running & Debugging
-
-To debug the Windows Terminal in VS, right click on `CascadiaPackage` (in the
-Solution Explorer) and go to properties. In the Debug menu, change "Application
-process" and "Background task process" to "Native Only".
-
-You should then be able to build & debug the Terminal project by hitting
-<kbd>F5</kbd>.
-
-> 👉 You will _not_ be able to launch the Terminal directly by running the
-> WindowsTerminal.exe. For more details on why, see
-> [#926](https://github.com/microsoft/terminal/issues/926),
-> [#4043](https://github.com/microsoft/terminal/issues/4043)
-
-### Coding Guidance
-
-Please review these brief docs below about our coding practices.
-
-> 👉 If you find something missing from these docs, feel free to contribute to
-> any of our documentation files anywhere in the repository (or write some new
-> ones!)
-
-This is a work in progress as we learn what we'll need to provide people in
-order to be effective contributors to our project.
-
-* [Coding Style](https://github.com/microsoft/terminal/blob/main/doc/STYLE.md)
-* [Code Organization](https://github.com/microsoft/terminal/blob/main/doc/ORGANIZATION.md)
-* [Exceptions in our legacy codebase](https://github.com/microsoft/terminal/blob/main/doc/EXCEPTIONS.md)
-* [Helpful smart pointers and macros for interfacing with Windows in WIL](https://github.com/microsoft/terminal/blob/main/doc/WIL.md)
+测试项目（`Microsoft.Taef`）同样为私有包，构建时跳过，不影响主程序。
 
 ---
 
-## Code of Conduct
+## 仓库结构
 
-This project has adopted the [Microsoft Open Source Code of
-Conduct][conduct-code]. For more information see the [Code of Conduct
-FAQ][conduct-FAQ] or contact [opencode@microsoft.com][conduct-email] with any
-additional questions or comments.
+```
+src/cascadia/                     Terminal 主源码
+  WindowsTerminal/                主程序 + IslandWindow（拖放实现在此）
+  TerminalApp/                    应用逻辑 + TerminalPage
+  TerminalControl/                终端控件 + TermControl
+  TerminalSettingsModel/          设置模型（版本号读取在此）
+  */Resources/zh-CN/              中文资源（本仓库新增）
+  */dll/*.rc                      版本资源（本仓库新增）
 
-[conduct-code]: https://opensource.microsoft.com/codeofconduct/
-[conduct-FAQ]: https://opensource.microsoft.com/codeofconduct/faq/
-[conduct-email]: mailto:opencode@microsoft.com
-[store-install-link]: https://aka.ms/terminal
+packages/                         手造依赖桩
+```
+
+---
+
+## 相关文档
+
+构建过程中的完整踩坑记录见 [`WindowsTerminal-定制构建报告.md`](WindowsTerminal-定制构建报告.md)。
+
+---
+
+## 许可
+
+源代码遵循 [MIT License](LICENSE)，版权归 Microsoft Corporation 所有。
+本仓库的修改部分同样以 MIT 许可发布。
