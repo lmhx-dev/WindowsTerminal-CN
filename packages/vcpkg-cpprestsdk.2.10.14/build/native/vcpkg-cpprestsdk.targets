@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <!-- Stub: Azure Cloud Shell support was removed from this build because its
+       dependencies (cpprestsdk + boost + websocketpp) could not be built in
+       this toolchain. AzureConnection.cpp is now a no-op stub, so no external
+       libs are required. This file only exists to satisfy the package
+       existence check in TerminalConnection.vcxproj. -->
+</Project>

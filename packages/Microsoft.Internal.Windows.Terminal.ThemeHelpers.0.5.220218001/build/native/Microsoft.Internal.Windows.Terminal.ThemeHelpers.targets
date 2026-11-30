@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <!-- Recreated targets for the prebuilt TerminalThemeHelpers.dll.
+       Wires the include path, import lib, and DLL copy step. -->
+  <PropertyGroup>
+    <TerminalThemeHelpersRoot>$(MSBuildThisFileDirectory)..\..\</TerminalThemeHelpersRoot>
+  </PropertyGroup>
+
+  <ItemDefinitionGroup>
+    <ClCompile>
+      <AdditionalIncludeDirectories>$(TerminalThemeHelpersRoot)build\native;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+    </ClCompile>
+    <Link>
+      <AdditionalLibraryDirectories>$(TerminalThemeHelpersRoot)lib\native\$(Platform);%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalDependencies>TerminalThemeHelpers.lib;%(AdditionalDependencies)</AdditionalDependencies>
+    </Link>
+  </ItemDefinitionGroup>
+
+  <ItemGroup>
+    <ReferenceCopyLocalPaths Include="$(TerminalThemeHelpersRoot)lib\native\$(Platform)\TerminalThemeHelpers.dll" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,4 @@
+isnan
+powf
+sqrtf
+ULP

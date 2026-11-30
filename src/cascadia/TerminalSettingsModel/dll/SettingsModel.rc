@@ -1,0 +1,40 @@
+// Version resource for Microsoft.Terminal.Settings.Model.dll (unpackaged build).
+//
+// CascadiaSettings::ApplicationVersion() is compiled into THIS module and uses
+// wil::GetModuleInstanceHandle(), which resolves to this DLL's HMODULE. So the
+// version info it reads must live here, not in TerminalApp.dll or the exe.
+
+#include <winres.h>
+
+VS_VERSION_INFO VERSIONINFO
+ FILEVERSION 1,12,10732,0
+ PRODUCTVERSION 1,12,10732,0
+ FILEFLAGSMASK 0x3fL
+#ifdef _DEBUG
+ FILEFLAGS 0x1L
+#else
+ FILEFLAGS 0x0L
+#endif
+ FILEOS 0x40004L
+ FILETYPE 0x2L
+ FILESUBTYPE 0x0L
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "040904b0"
+        BEGIN
+            VALUE "CompanyName", "Microsoft Corporation"
+            VALUE "FileDescription", "Windows Terminal"
+            VALUE "FileVersion", "1.12.10732.0"
+            VALUE "InternalName", "Microsoft.Terminal.Settings.Model.dll"
+            VALUE "LegalCopyright", "Copyright (C) Microsoft Corporation. All rights reserved."
+            VALUE "OriginalFilename", "Microsoft.Terminal.Settings.Model.dll"
+            VALUE "ProductName", "Windows Terminal"
+            VALUE "ProductVersion", "1.12.10732.0"
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x409, 1200
+    END
+END
